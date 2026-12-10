@@ -6,8 +6,8 @@ prediction (a 99% chi-square gate and at most 200 px), and coasts on its predict
 one. The prediction also moves with the camera, by the whole-frame background shift between f-1 and f. The
 displayed box is the Kalman centre with the size of the last detection used.
 
-replay_window's `association` picks the detection a frame feeds the tracker: 'top1' (the default, as in every
-experiment through round O) takes the most confident one; 'gated' gives an established track the most confident
+replay_window's `association` picks the detection a frame feeds the tracker: 'top1' (the default, used for every
+reported result) takes the most confident one; 'gated' gives an established track the most confident
 detection inside its gate, so a stronger detection elsewhere (a car, say) does not end the track, and falls back to
 the most confident one when no established track exists or none fits.
 """

@@ -131,7 +131,7 @@ def infer_window(window: dict, models: dict, args, share: GpuShare) -> tuple[dic
                                                             args.device)
 
     gap = args.past_gap
-    first = max(0, start - gap)  # INFO(limit): near a video's start the oldest past frame is its first frame
+    first = max(0, start - gap)  # near a video's start the oldest past frame is its first frame
 
     def frames():
         capture = cv2.VideoCapture(video)

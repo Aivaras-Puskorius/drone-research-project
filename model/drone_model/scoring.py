@@ -3,8 +3,8 @@
 A window plan lists, for every frame, the labelled drone boxes as [x, y, w, h] in frame pixels: an empty list
 for a frame labelled as having no drone, and null for a frame without a label, which is skipped. A frame
 counts as tracked within d px when the tracked point of a shown box lies within d px of a labelled box centre,
-and as far when it lies more than d px from every centre. Our own 4K flights are read at 50 and 75 px, the
-public sets at 20 and 50 px, because our labels are projected from flight logs.
+and as far when it lies more than d px from every centre. Reported results read tracked at 20 px and far at 50 px
+on every test set. The counts at 50 and 75 px suit labels with larger position errors.
 """
 from __future__ import annotations
 
