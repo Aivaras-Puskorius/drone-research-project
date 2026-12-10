@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Rebuild a test window plan, with labels, from your copy of a dataset: python -m drone_model.make_plans.
 
-windows/<set>.json says where each of our test windows lies and how it was chosen, but holds no labels,
-because the labels belong to each dataset's publisher. This script reads the labels of those frames from the
+windows/<set>.json says where each test window lies and how it was chosen, but holds no labels, because the
+labels belong to each dataset's publisher. This script reads the labels of those frames from the
 dataset's own files and writes the window plan that evaluate.py reads. It stops when a window's label files
-differ from the ones we used, compared by SHA-256. evaluate.py checks the videos the same way.
+differ from the ones the reported results used, compared by SHA-256. evaluate.py checks the videos the same way.
 
-Sets: ard100, nps, uav_anti_uav and local4k (our own flights, not public). Each windows file names the
-folders --videos and --labels must point to, and how the labels are read.
+Sets: ard100, nps and uav_anti_uav. Each windows file names the folders --videos and --labels must point to,
+and how the labels are read. The flights_*.json files describe flights whose videos and labels are not public.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 WINDOWS = Path(__file__).resolve().parents[1] / 'windows'
-SETS = ('ard100', 'nps', 'uav_anti_uav', 'local4k')
+SETS = ('ard100', 'nps', 'uav_anti_uav')
 _HASHES: dict[Path, str] = {}
 
 
@@ -103,21 +103,6 @@ def uav_anti_uav(window: dict, labels: Path) -> tuple[list[dict], list[tuple[str
     return references, [(f"{window['clip']}/{truth.name}", sha(truth)), (f"{window['clip']}/{absent_path.name}", sha(absent_path))]
 
 
-def local4k(window: dict, labels: Path) -> tuple[list[dict], list[tuple[str, str]]]:
-    path = labels / f"{window['clip']}.csv"
-    with path.open(newline='') as handle:
-        rows = {int(r['frame']): r for r in csv.DictReader(handle)}
-    references = []
-    for frame in range(window['start'], window['start'] + window['count']):
-        r = rows[frame]
-        boxes = []
-        if window['kind'] == 'present':
-            length, width = float(r['mavic3e_l_px']), float(r['mavic3e_w_px'])
-            boxes = [[float(r['pix_xc']) - length / 2, float(r['pix_yc']) - width / 2, length, width]]
-        references.append(reference(frame, boxes, path))
-    return references, [(path.name, sha(path))]
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--set', choices=SETS, required=True)
@@ -129,7 +114,7 @@ def main() -> None:
         raise FileExistsError(args.out)
     listing = json.loads((WINDOWS / f'{args.set}.json').read_text())
     videos, labels = args.videos.resolve(), (args.labels or args.videos).resolve()
-    reader = {'ard100': ard100, 'nps': nps, 'uav_anti_uav': uav_anti_uav, 'local4k': local4k}[args.set]
+    reader = {'ard100': ard100, 'nps': nps, 'uav_anti_uav': uav_anti_uav}[args.set]
     windows = []
     for window in listing['windows']:
         video = videos / window['video']
@@ -137,7 +122,7 @@ def main() -> None:
             raise FileNotFoundError(video)
         references, entries = reader(window, labels)
         if labels_digest(entries) != window['labels_sha256']:
-            raise ValueError(f"{window['key']}: your label files differ from the ones our results used")
+            raise ValueError(f"{window['key']}: your label files differ from the ones the reported results used")
         windows.append({**{k: v for k, v in window.items() if k != 'labels_sha256'}, 'video': str(video), 'references': references})
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({'set': args.set, 'rule': listing['rule'], 'labels': listing['labels'], 'windows': windows}) + '\n')
