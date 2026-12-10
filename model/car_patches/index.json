@@ -1,0 +1,413 @@
+{
+ "rule": "Rendered car patches pasted as unlabelled moving objects into training tiles (build_tiles --cars). Every 40th frame of the rendered scenes centras1, ktuxi2, eiguliai1 and amaliai1 was run through Ultralytics' COCO-trained yolo26n.pt at 1920 px. Boxes of class car with confidence at least 0.4 and a long side of 50-160 px were cut from the render with a 4 px margin and stored as PNG with an alpha channel, a soft ellipse filling the box. At most 40 patches per scene, spread over its frames. Only rendered pixels are stored. The detector only chose where to cut.",
+ "patches": [
+  {
+   "file": "centras1_00.png",
+   "scene": "centras1",
+   "frame": 0,
+   "box": [
+    2835,
+    1889,
+    2917,
+    2028
+   ],
+   "confidence": 0.586
+  },
+  {
+   "file": "centras1_01.png",
+   "scene": "centras1",
+   "frame": 40,
+   "box": [
+    2807,
+    1880,
+    2889,
+    1995
+   ],
+   "confidence": 0.573
+  },
+  {
+   "file": "centras1_02.png",
+   "scene": "centras1",
+   "frame": 360,
+   "box": [
+    1544,
+    1877,
+    1684,
+    2028
+   ],
+   "confidence": 0.41
+  },
+  {
+   "file": "ktuxi2_00.png",
+   "scene": "ktuxi2",
+   "frame": 0,
+   "box": [
+    96,
+    571,
+    187,
+    684
+   ],
+   "confidence": 0.484
+  },
+  {
+   "file": "ktuxi2_01.png",
+   "scene": "ktuxi2",
+   "frame": 0,
+   "box": [
+    40,
+    696,
+    123,
+    805
+   ],
+   "confidence": 0.412
+  },
+  {
+   "file": "ktuxi2_02.png",
+   "scene": "ktuxi2",
+   "frame": 40,
+   "box": [
+    150,
+    472,
+    228,
+    572
+   ],
+   "confidence": 0.483
+  },
+  {
+   "file": "ktuxi2_03.png",
+   "scene": "ktuxi2",
+   "frame": 40,
+   "box": [
+    95,
+    571,
+    187,
+    684
+   ],
+   "confidence": 0.45
+  },
+  {
+   "file": "ktuxi2_04.png",
+   "scene": "ktuxi2",
+   "frame": 40,
+   "box": [
+    1014,
+    1261,
+    1164,
+    1393
+   ],
+   "confidence": 0.407
+  },
+  {
+   "file": "ktuxi2_05.png",
+   "scene": "ktuxi2",
+   "frame": 80,
+   "box": [
+    150,
+    472,
+    228,
+    572
+   ],
+   "confidence": 0.467
+  },
+  {
+   "file": "ktuxi2_06.png",
+   "scene": "ktuxi2",
+   "frame": 80,
+   "box": [
+    96,
+    571,
+    187,
+    684
+   ],
+   "confidence": 0.446
+  },
+  {
+   "file": "ktuxi2_07.png",
+   "scene": "ktuxi2",
+   "frame": 80,
+   "box": [
+    1014,
+    1260,
+    1164,
+    1393
+   ],
+   "confidence": 0.418
+  },
+  {
+   "file": "ktuxi2_08.png",
+   "scene": "ktuxi2",
+   "frame": 120,
+   "box": [
+    96,
+    572,
+    186,
+    684
+   ],
+   "confidence": 0.473
+  },
+  {
+   "file": "ktuxi2_09.png",
+   "scene": "ktuxi2",
+   "frame": 120,
+   "box": [
+    150,
+    472,
+    228,
+    572
+   ],
+   "confidence": 0.471
+  },
+  {
+   "file": "ktuxi2_10.png",
+   "scene": "ktuxi2",
+   "frame": 120,
+   "box": [
+    1014,
+    1260,
+    1165,
+    1394
+   ],
+   "confidence": 0.404
+  },
+  {
+   "file": "ktuxi2_11.png",
+   "scene": "ktuxi2",
+   "frame": 160,
+   "box": [
+    150,
+    472,
+    227,
+    571
+   ],
+   "confidence": 0.494
+  },
+  {
+   "file": "ktuxi2_12.png",
+   "scene": "ktuxi2",
+   "frame": 160,
+   "box": [
+    96,
+    571,
+    187,
+    684
+   ],
+   "confidence": 0.449
+  },
+  {
+   "file": "ktuxi2_13.png",
+   "scene": "ktuxi2",
+   "frame": 200,
+   "box": [
+    150,
+    471,
+    228,
+    571
+   ],
+   "confidence": 0.484
+  },
+  {
+   "file": "ktuxi2_14.png",
+   "scene": "ktuxi2",
+   "frame": 200,
+   "box": [
+    96,
+    571,
+    186,
+    684
+   ],
+   "confidence": 0.466
+  },
+  {
+   "file": "ktuxi2_15.png",
+   "scene": "ktuxi2",
+   "frame": 240,
+   "box": [
+    150,
+    472,
+    227,
+    572
+   ],
+   "confidence": 0.489
+  },
+  {
+   "file": "ktuxi2_16.png",
+   "scene": "ktuxi2",
+   "frame": 240,
+   "box": [
+    96,
+    572,
+    186,
+    684
+   ],
+   "confidence": 0.47
+  },
+  {
+   "file": "ktuxi2_17.png",
+   "scene": "ktuxi2",
+   "frame": 240,
+   "box": [
+    1015,
+    1260,
+    1164,
+    1393
+   ],
+   "confidence": 0.426
+  },
+  {
+   "file": "ktuxi2_18.png",
+   "scene": "ktuxi2",
+   "frame": 280,
+   "box": [
+    150,
+    472,
+    228,
+    572
+   ],
+   "confidence": 0.478
+  },
+  {
+   "file": "ktuxi2_19.png",
+   "scene": "ktuxi2",
+   "frame": 280,
+   "box": [
+    96,
+    572,
+    186,
+    684
+   ],
+   "confidence": 0.446
+  },
+  {
+   "file": "ktuxi2_20.png",
+   "scene": "ktuxi2",
+   "frame": 280,
+   "box": [
+    1014,
+    1260,
+    1165,
+    1393
+   ],
+   "confidence": 0.432
+  },
+  {
+   "file": "ktuxi2_21.png",
+   "scene": "ktuxi2",
+   "frame": 320,
+   "box": [
+    150,
+    472,
+    228,
+    572
+   ],
+   "confidence": 0.467
+  },
+  {
+   "file": "ktuxi2_22.png",
+   "scene": "ktuxi2",
+   "frame": 320,
+   "box": [
+    96,
+    571,
+    186,
+    684
+   ],
+   "confidence": 0.43
+  },
+  {
+   "file": "ktuxi2_23.png",
+   "scene": "ktuxi2",
+   "frame": 320,
+   "box": [
+    1014,
+    1260,
+    1165,
+    1393
+   ],
+   "confidence": 0.409
+  },
+  {
+   "file": "ktuxi2_24.png",
+   "scene": "ktuxi2",
+   "frame": 360,
+   "box": [
+    150,
+    472,
+    228,
+    572
+   ],
+   "confidence": 0.481
+  },
+  {
+   "file": "ktuxi2_25.png",
+   "scene": "ktuxi2",
+   "frame": 360,
+   "box": [
+    96,
+    571,
+    186,
+    684
+   ],
+   "confidence": 0.448
+  },
+  {
+   "file": "eiguliai1_00.png",
+   "scene": "eiguliai1",
+   "frame": 120,
+   "box": [
+    2865,
+    1846,
+    2985,
+    1942
+   ],
+   "confidence": 0.503
+  },
+  {
+   "file": "eiguliai1_01.png",
+   "scene": "eiguliai1",
+   "frame": 120,
+   "box": [
+    944,
+    1795,
+    1048,
+    1902
+   ],
+   "confidence": 0.46
+  },
+  {
+   "file": "eiguliai1_02.png",
+   "scene": "eiguliai1",
+   "frame": 160,
+   "box": [
+    1163,
+    1555,
+    1258,
+    1647
+   ],
+   "confidence": 0.462
+  },
+  {
+   "file": "eiguliai1_03.png",
+   "scene": "eiguliai1",
+   "frame": 400,
+   "box": [
+    3320,
+    1413,
+    3398,
+    1483
+   ],
+   "confidence": 0.427
+  },
+  {
+   "file": "amaliai1_00.png",
+   "scene": "amaliai1",
+   "frame": 1080,
+   "box": [
+    3476,
+    1976,
+    3548,
+    2086
+   ],
+   "confidence": 0.464
+  }
+ ]
+}

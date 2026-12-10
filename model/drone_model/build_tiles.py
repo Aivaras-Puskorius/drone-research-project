@@ -19,7 +19,8 @@ boxes. The rule:
   drone box grown by its own size (at least 8 px). This drops drones the alignment cannot separate from
   moving background, such as parallax from trees and buildings.
 - Scenes in --no-empty-scenes keep no empty tile.
-The defaults give the training set of the current model (E1).
+The defaults build the four-scene set centras1, ktuxi2, eiguliai1 and amaliai1. --scene-table FILE adds scenes from a
+JSON file of the same form as SCENES (configs/final_scenes.json: the scenes of the final training set).
 
 Two options add tiles; each draws from its own random generator, so the tiles above keep their names, places
 and pixels-before-pasting:
@@ -76,8 +77,8 @@ SCENES = {'centras1': ('0001-0400.mp4', [(0, 400)]), 'ktuxi2': ('0001-0400.mp4',
           'eiguliai1': ('0001-1120.mp4', [(0, 400), (400, 800), (800, 1120)]),
           'amaliai1': ('0001-1120.mp4', [(0, 400), (400, 800), (800, 1120)]),
           'centras2': ('0001-1000.mp4', [(0, 1000)]), 'ktuxi3': ('0001-1000.mp4', [(0, 1000)]),
-          # Our own renders, made with the dataset_creation add-on in the centras2 scene (centras terrain, centras2
-          # camera path): hovering, distant and moving drones. Not published yet.
+          # Renders made with the dataset_creation add-on in the centras2 scene (centras terrain, centras2 camera
+          # path): hovering, distant and moving drones.
           'r1_hover': ('0001-1000.mp4', [(0, 1000)]), 'r1_far': ('0001-1000.mp4', [(0, 1000)]),
           'r1_move': ('0001-1000.mp4', [(0, 1000)]),
           # The centras2 scene with moving cars added in Blender, and the same render with the cars hidden.
@@ -323,6 +324,17 @@ def add_text(color: np.ndarray, stack: np.ndarray, boxes: list[list[float]],
     return color, stack, centres
 
 
+def load_scene_table(path: Path) -> dict[str, tuple[str, list[tuple[int, int]]]]:
+    """{scene: [video file, [[start, end], ...]]} from a JSON file, in the form of SCENES."""
+    table = json.loads(path.read_text())
+    out = {}
+    for scene, (video, clips) in table.items():
+        if not clips or any(len(c) != 2 or not 0 <= c[0] < c[1] for c in clips):
+            raise ValueError(f'{path}: {scene} needs clips [[start, end], ...] with 0 <= start < end')
+        out[scene] = (video, [tuple(c) for c in clips])
+    return out
+
+
 def keep_steps(items: list[str]) -> dict[str, int]:
     """'scene=K' items -> {scene: K}: keep that scene's tiles on every K-th sampled frame only."""
     steps = {}
@@ -345,7 +357,13 @@ def past_stack(grays: dict, frame: int, gap: int, first: int) -> np.ndarray:
 
 
 def main() -> None:
+    table = argparse.ArgumentParser(add_help=False)
+    table.add_argument('--scene-table', type=Path)
+    known, _ = table.parse_known_args()
+    if known.scene_table:  # before the parser below lists the known scenes
+        SCENES.update(load_scene_table(known.scene_table))
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--scene-table', type=Path, help='JSON file adding scenes: {scene: [video file, [[start, end], ...]]}')
     parser.add_argument('--renders', type=Path, required=True, help='folder with one subfolder per scene')
     parser.add_argument('--out', type=Path, required=True, help='new folder for the tiles')
     parser.add_argument('--scenes', nargs='+', default=['centras1', 'ktuxi2', 'eiguliai1', 'amaliai1'], choices=sorted(SCENES),
@@ -460,7 +478,7 @@ def main() -> None:
                     places.append(('empty', *spot))
                 clean_stack = past_stack(grays, frame, args.past_gap, clip_start[frame])
                 if args.coarse_oldest:
-                    # INFO(limit): cars are pasted after this, so in the oldest frame a car moves by its own speed only,
+                    # Cars are pasted after this, so in the oldest frame a car moves by its own speed only,
                     # while in f-2 it also moves with the camera; fine for unlabelled distractors.
                     clean_stack[:, :, 0] = coarse_shift(clean_stack)[:, :, 0]
                 color, stack, centres = bgr, clean_stack, []
