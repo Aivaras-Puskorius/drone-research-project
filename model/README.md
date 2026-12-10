@@ -55,13 +55,13 @@ python -m drone_model.build_tiles --renders /path/to/renders --out tiles/am_nobi
 
 where `r3_move_grey` and `r3_far_grey` are the renders without the bird flock. Options add tiles without changing the others: `--cars FOLDER` pastes moving car patches cut from the renders, `--cars-control` adds the same extra tiles without the cars, `--scale-copies` adds tiles cut from frames downscaled by 2 or 3, for small drones (`--scale-factors` and `--copies-per-frame` change them), `--standout-scenes` keeps a drone tile only when the drone stands out in the motion channels, `--keep-every SCENE=K` keeps every K-th sampled frame of a scene, `--past-gap N` uses frame f-N as the oldest past frame and `--text-overlays` adds screen-fixed text as distractors (`python -m drone_model.build_tiles --help`). `python -m drone_model.colour_tiles TILES OUT` makes the colour-only copy of a tile set for the standard YOLO26n.
 
-**2. Train** one model per seed, about 40 minutes each on an RTX 4070:
+**2. Train** one model per seed:
 
 ```bash
 python -m drone_model.train --data tiles/e1/dataset.yaml --out runs --name e1_seed23 --seed 23
 ```
 
-The network is YOLO26n. `--model yolo26s.yaml` trains the larger YOLO26s instead.
+The network is YOLO26n. `--model yolo26s.yaml` trains the larger YOLO26s instead. `configs/train.yaml` trains for 31 epochs with Ultralytics' colour changes and mosaic. On 5-channel tiles `drone_model/colour_changes.py` applies the colour changes to the colour frame and the same brightness change to both gray frames, because Ultralytics skips colour changes on images without exactly 3 channels. The 11-epoch model without colour changes or mosaic is trained with `--set epochs=11 hsv_h=0 hsv_s=0 hsv_v=0 mosaic=0`.
 
 **3. Make the test plans.** `windows/` lists where each of our test windows lies and how it was chosen, but holds no labels, because they belong to each dataset's publisher. Download the dataset, then rebuild the plan with its labels:
 
@@ -83,7 +83,7 @@ The default is 3 hits, which E1's numbers used; every result since 2026-11-05 us
 
 ## What has been checked
 
-- The 50 unit tests pass.
+- The 56 unit tests pass.
 - This code reproduces the research code it was cleaned from: identical training tiles, identical model inputs on 4K, 1920 × 1080 and 856 × 480 frames, identical proposals from the same weights, identical training weights after 2 short epochs (all 708 tensors of the saved checkpoint), and identical tracker and scorer results on all 7,056 saved E1 window replays. The `--cars` and `--scale-copies` tile sets are byte-identical to the research builder's.
 - The current model's tile set (`am_nobirds_horizon`, 10,591 tiles) and its colour-only copy rebuild byte for byte from the same renders with the command above and `colour_tiles` (21,182 files each, checked 2026-11-19).
 - `make_plans` rebuilds all four test plans (392 windows, 58,751 frames) with exactly the labels our results were scored on.
@@ -102,8 +102,9 @@ The default is 3 hits, which E1's numbers used; every result since 2026-11-05 us
 | `drone_model/alignment.py` | Whole-frame and per-tile alignment, on CPU or GPU |
 | `drone_model/tracking.py` | The one-target tracker |
 | `drone_model/scoring.py` | Comparing tracked boxes with labels |
+| `drone_model/colour_changes.py` | Colour changes on 5-channel training tiles |
 | `drone_model/gpu_share.py` | Slowing a running job down |
-| `configs/train.yaml` | Training settings (unchanged since E1) |
+| `configs/train.yaml` | Training settings |
 | `windows/` | Where each test window lies and how it was chosen, without labels |
 | `tests/` | Unit tests |
 | `docs/` | How we test, data, experiments, glossary |

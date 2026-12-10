@@ -22,6 +22,7 @@ import torch
 import yaml
 from ultralytics import YOLO
 
+from drone_model.colour_changes import install as install_colour_changes
 from drone_model.gpu_share import GpuShare
 from drone_model.versions import runtime_versions
 
@@ -62,6 +63,7 @@ def main() -> None:
         key, value = item.split('=', 1)
         settings[key] = yaml.safe_load(value)
     settings['seed'] = args.seed
+    install_colour_changes()  # Ultralytics skips colour changes on 5-channel tiles otherwise
     out, data = args.out.resolve(), args.data.resolve()
     run, record_path = out / args.name, out / f'{args.name}.json'
     last = run / 'weights' / 'last.pt'
