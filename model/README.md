@@ -14,15 +14,13 @@ This folder holds the detector: code that turns rendered video into training til
 
 ## Results
 
-Share of drone frames tracked within 20 px, at confidence 0.25 with 4 hits, median of 5 models (seeds 23-27), each trained on the final training set ([Data](docs/data.md)) for 11 epochs without colour changes or mosaic. The colour-only network is the same YOLO26n trained the same way on the colour channels of the same tiles.
+Share of drone frames tracked within 20 px, at confidence 0.25 with 4 hits, median of 5 models (seeds 23-27), each trained on the final training set ([Data](docs/data.md)) with `configs/train.yaml`: 31 epochs with colour changes and mosaic. The colour-only network is the same YOLO26n trained the same way on the colour channels of the same tiles.
 
 | Flights | Target drone | Drone frames | Colour and motion | Colour only |
 | --- | --- | --- | --- | --- |
-| Hovering observer, 20 flights | DJI Mavic | 5,906 | 95% | 4% |
-| Hovering observer, 2 videos of one day | DJI Matrice 4T | 4,715 | 96% | 0% |
-| Observer moving at 5 m/s, 3 videos of the same day | DJI Matrice 4T | 5,438 | 79% | 4% |
-
-The first set was used while the method was developed. The other two were recorded after the models were fixed. `configs/train.yaml` trains for 31 epochs with colour changes and mosaic (step 3). Models of that recipe are not in this table.
+| Hovering observer, 20 flights | DJI Mavic | 5,906 | 95% | 10% |
+| Hovering observer, 2 videos of one day | DJI Matrice 4T | 4,715 | 98% | 47% |
+| Observer moving at 5 m/s, 3 videos of the same day | DJI Matrice 4T | 5,438 | 79% | 42% |
 
 ## Setup
 
@@ -64,7 +62,7 @@ This gives 106,370 training tiles (38,233 with a drone) and 14,057 validation ti
 python -m drone_model.train --data tiles/final/dataset.yaml --out runs --name final_seed23 --seed 23
 ```
 
-`configs/train.yaml` trains for 31 epochs with Ultralytics' colour changes and mosaic. On 5-channel tiles `drone_model/colour_changes.py` applies the colour changes to the colour frame and the same brightness change to both gray frames, because Ultralytics skips colour changes on images without exactly 3 channels. The models in the results table were trained with `--set epochs=11 hsv_h=0 hsv_s=0 hsv_v=0 mosaic=0`. A run on an NVIDIA H100 takes about 2 hours for 11 epochs.
+`configs/train.yaml` trains for 31 epochs with Ultralytics' colour changes and mosaic. On 5-channel tiles `drone_model/colour_changes.py` applies the colour changes to the colour frame and the same brightness change to both gray frames, because Ultralytics skips colour changes on images without exactly 3 channels. The models in the results table were trained with these settings. A run on an NVIDIA H100 takes about 6 hours.
 
 The colour-only network trains on a colour-only copy of the tiles, with the same settings:
 
