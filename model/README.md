@@ -19,11 +19,10 @@ Share of drone frames tracked within 20 px, at confidence 0.25 with 4 hits, medi
 | Flights | Target drone | Drone frames | Colour and motion | Colour only |
 | --- | --- | --- | --- | --- |
 | Hovering observer, 20 flights | DJI Mavic | 5,906 | 95% | 4% |
-| Observer moving at 5, 7 and 9 m/s, 3 flights | DJI Matrice 4T | 1,247 | 81% | 27% |
 | Hovering observer, 2 videos of one day | DJI Matrice 4T | 4,715 | 96% | 0% |
 | Observer moving at 5 m/s, 3 videos of the same day | DJI Matrice 4T | 5,438 | 79% | 4% |
 
-The first two sets were used while the method was developed. The last two were recorded after the models were fixed. `configs/train.yaml` trains for 31 epochs with colour changes and mosaic (step 3). Models of that recipe are not in this table.
+The first set was used while the method was developed. The other two were recorded after the models were fixed. `configs/train.yaml` trains for 31 epochs with colour changes and mosaic (step 3). Models of that recipe are not in this table.
 
 ## Setup
 
@@ -98,7 +97,7 @@ python -m drone_model.evaluate --weights runs/final_seed2{3,4,5,6,7}/weights/las
 python -m drone_model.measures results/ard100_final.json results/ard100_final plans/ard100.json --frames results/ard100_final_frames.csv.gz
 ```
 
-It replays the tracker at confidence 0.25 and 0.5 and writes, per model and window, the drone frames tracked within 20 px, the false boxes beyond 50 px, the frames with a proposal within 20 px before tracking, the drone-free frames that show a box and how long the first track held ([How it is tested](docs/testing.md)).
+It replays the tracker at confidence 0.25 and 0.5 and writes, per model and window, the drone frames tracked within 20 px, the false boxes beyond 50 px, the frames whose most confident proposal lies within 20 px before tracking, the drone-free frames that show a box and how long the first track held ([How it is tested](docs/testing.md)).
 
 **Stopping and slowing down.** Training and evaluation can be stopped at any time and continued by running the same command with `--resume`. Training loses at most the epoch in progress. `--gpu-share-file FILE` takes a file holding a number from 1 to 100, the percent of normal pace. The file is reread every 5 s, so editing it slows a running job down or speeds it up.
 
@@ -107,7 +106,7 @@ It replays the tracker at confidence 0.25 and 0.5 and writes, per model and wind
 - The 60 unit tests pass.
 - This code reproduces the research code it was cleaned from: identical model inputs on 4K, 1920 × 1080 and 856 × 480 frames, identical proposals from the same weights, identical training weights after 2 short epochs (all 708 tensors of the saved checkpoint), and identical tracker and scorer results on 7,056 saved window replays.
 - Step 2 with `--keep-every` (which writes every K-th sampled frame and keeps every random draw) gives tiles identical to the final training set's, checked on every 50th sampled frame of all 48 scenes.
-- `drone_model.measures` gives the same counts and per-frame rows as the script behind the reported results, on the saved detections of all four flight sets.
+- `drone_model.measures` gives the same counts and per-frame rows as the script behind the reported results, on the saved detections of the flight sets in the results table.
 - `drone_model.colour_changes` changes the colour channels exactly as Ultralytics changes a 3-channel image, from the same random draws.
 - Not measured: speed on a drone's onboard computer.
 

@@ -8,8 +8,8 @@ as false when it lies more than 50 px from every centre. Counts per model, windo
 
 - drone, empty: labelled frames with and without a drone (frames without a label are skipped)
 - tracked, shown, false: drone frames with the shown box within 20 px, with any shown box, with a false one
-- detected: drone frames with any proposal above the threshold within 20 px, before tracking
 - best, best_false: drone frames whose most confident proposal lies within 20 px, or more than 50 px away
+- detected: drone frames with any proposal above the threshold within 20 px, before tracking
 - empty_shown, best_empty: drone-free frames with a shown box, or with any proposal above the threshold
 - first_any, first_on_drone: whether a track started on a labelled frame, and whether the first one started on
   the drone
@@ -17,11 +17,10 @@ as false when it lies more than 50 px from every centre. Counts per model, windo
   were tracked, and how many drone frames followed from there
 - losses: tracks started again after the first
 
-Shares follow from the sums over windows: tracked / drone, detected / drone, tracked / shown (precision),
-empty_shown / empty.
+Shares follow from the sums over windows: tracked / drone, best / drone (the reported detected share: the
+proposal a display without tracker would show lies on the drone), tracked / shown (precision), empty_shown / empty.
 
---labels-from PLAN takes each present window's labels from PLAN by original frame number, for plans whose
-windows list `original_frames` (clips with frames left out). --frames writes one row per frame at 0.25.
+--frames writes one row per frame at 0.25.
 """
 from __future__ import annotations
 
@@ -46,18 +45,6 @@ def first_run(flags: list[bool]) -> tuple[int | None, int]:
         return None, 0
     end = next((i for i in range(start, len(flags)) if not flags[i]), len(flags))
     return start, end - start
-
-
-def relabel(plan: list[dict], source: Path) -> None:
-    """Replace the labels of each present window by those of its original frames in the source plan."""
-    labels = {w['key']: {r['source_frame_zero_based']: r['boxes_xywh'] for r in w['references']}
-              for w in json.loads(source.read_text())['windows']}
-    for window in plan:
-        if window['kind'] == 'present':
-            if len(window['original_frames']) != len(window['references']):
-                raise ValueError(f"{window['key']}: original_frames and references differ in length")
-            for frame, reference in zip(window['original_frames'], window['references']):
-                reference['boxes_xywh'] = labels[window['key']][frame]
 
 
 def window_counts(rows: list[dict], window: dict, threshold: float, frame_rows: list | None, model: str) -> dict:
@@ -120,12 +107,9 @@ def main() -> None:
     parser.add_argument('out', type=Path, help='JSON file: model -> window -> threshold -> counts')
     parser.add_argument('folder', type=Path, help="evaluate.py's output folder")
     parser.add_argument('plan', type=Path, help='window plan with labels')
-    parser.add_argument('--labels-from', type=Path, help='plan whose labels replace those of the present windows')
     parser.add_argument('--frames', type=Path, help='gzipped CSV, one row per frame at threshold 0.25')
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text())['windows']
-    if args.labels_from:
-        relabel(plan, args.labels_from)
     results, frame_rows = {}, []
     for folder in sorted(p for p in (args.folder / 'proposals').iterdir() if p.is_dir()):
         results[folder.name] = {}

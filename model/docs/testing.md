@@ -9,13 +9,12 @@ None of these videos is used for training.
 | Test set | What it is | Windows | Drone frames | Frames with no drone |
 | --- | --- | --- | --- | --- |
 | Hovering observer (`windows/flights_hovering.json`) | 20 flights: a hovering drone films a DJI Mavic below it, 3840 × 2160 | 42 | 5,906 | 640 |
-| Moving observer (`windows/flights_moving.json`) | 3 flights: the observer flies a grid at 5, 7 or 9 m/s above a DJI Matrice 4T, 3840 × 2160 | 19 | 1,247 | 3,000 |
 | Both observers, one day (`windows/flights_hovering_and_moving.json`) | 5 videos at one place: a DJI Mavic 3M 100 m above ground films a DJI Matrice 4T at 50 m, hovering in 2 videos and moving at 5 m/s in 3, 3840 × 2160 | 67 | 4,715 hovering, 5,438 moving | 1,200 hovering, 4,800 moving |
 | ARD100 | Public drone-to-drone video, drones mostly under 20 px | 26 | 3,799 | 361 |
 | UAV-Anti-UAV | Public video filmed from one drone of another, mostly 856 × 480 | 274 | 31,586 | 8,490 |
 | NPS | Public video of fixed-wing drones, mostly seen from above | 50 | 7,444 | 0 |
 
-The first two flight sets were used while the method was developed, so results on them can be optimistic. The third was recorded after the models were fixed. On the flights, a person checked the labels in a box editor that shows no detector output. How each set's windows were chosen and labelled is written in its file in [`windows/`](../windows). The public sets test how far the detector transfers to other cameras and drones.
+The first flight set was used while the method was developed, so results on it can be optimistic. The second was recorded after the models were fixed. On the flights, a person checked the labels in a box editor that shows no detector output. How each set's windows were chosen and labelled is written in its file in [`windows/`](../windows). The public sets test how far the detector transfers to other cameras and drones.
 
 ## What one test run does
 
@@ -32,7 +31,7 @@ The first two flight sets were used while the method was developed, so results o
 | Measure | Meaning |
 | --- | --- |
 | Tracked | Drone frames whose shown box lies within 20 px of the labelled drone's centre |
-| Detected | Drone frames with any proposal above the threshold within 20 px, before tracking |
+| Detected | Drone frames whose most confident proposal above the threshold lies within 20 px of the drone, before tracking |
 | Precision | Tracked frames divided by drone frames that show a box |
 | False boxes | Drone frames whose shown box lies more than 50 px from the drone |
 | Boxes with no drone in view | Frames labelled as having no drone that still show a box |
