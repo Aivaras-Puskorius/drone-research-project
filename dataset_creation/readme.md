@@ -250,6 +250,50 @@ Requires `opencv-python`, `numpy`, `pandas`, `scipy` and `scikit-image`.
 
 ---
 
+## Flight scenarios (`make_scenarios.py`)
+
+[`make_scenarios.py`](make_scenarios.py) is a separate Blender script (not part of the add-on) that builds one `.blend` file per flight scenario, S1 to S9, from a base scene. It only animates the camera and the drones; render settings are not changed and nothing is rendered.
+
+### Base scene
+
+The script opens `3d_env.blend`, which must contain:
+
+- a scene camera (the **observer**); the script points it straight down at **85 m** above the ground,
+- drone Empties named `Drone1`, `Drone2` and `Drone3` (the **targets**), each flying at a random height of **50–60 m** above the ground.
+
+### Scenarios
+
+Each scenario is a sequence of 10 s passes, one after another on the timeline, with a timeline marker at the start of each pass.
+
+| Scenario | Observer | Targets |
+|---|---|---|
+| S1 | Hovers | 1 drone hovering 20 / 35 / 50 m below the observer |
+| S2 | Hovers | Fly at 2–12 m/s: across, diagonal or along the image |
+| S3 | Flies at 2–12 m/s | Hover |
+| S4 | Flies at 2–12 m/s | Fly at 5 m/s, perpendicular to the observer |
+| S5 | Flies at 5 or 10 m/s | Same speed, parallel: same or opposite direction |
+| S6 | Rotates 3 / 10 / 30 °/s, or climbs / descends at 2 m/s | Fly at 5 m/s |
+| S7 | Hovers, flies, rotates, climbs, descends | None (empty scene) |
+| S8 | Flies at 5 m/s | Speed up 0 → 12 m/s or brake 12 → 0 m/s (3 m/s²) |
+| S9 | Speeds up 0 → 12 m/s or brakes 12 → 0 m/s (3 m/s²) | Fly at 5 m/s |
+
+### Usage
+
+1. Put `make_scenarios.py` next to `3d_env.blend`.
+2. Build all scenarios:
+   ```
+   blender -b 3d_env.blend --python make_scenarios.py
+   ```
+   or only some of them:
+   ```
+   blender -b 3d_env.blend --python make_scenarios.py -- S1 S3
+   ```
+3. The files `S1_….blend` … `S9_….blend` are saved next to `3d_env.blend`. Open one and press **Ctrl+F12** to render it to `renders/<scenario>/`.
+
+If the add-on is installed, the script also runs **Save CSV** for every target and the camera, into `renders/<scenario>/<object>_flight.csv`. The script does not set **Ground Collection**, so set it in `3d_env.blend` first (see [Scene setup](#scene-setup)); otherwise `height_above_ground` in the CSV can be wrong.
+
+---
+
 ## Known limitations
  
 - **KMZ heights**: heights are treated as relative to the takeoff point (`relativeToStartPoint`, the DJI default). The height mode found in the file is shown in the status message after loading. For missions with absolute heights (WGS84 / EGM96), move the 3D cursor down by the ground's elevation above sea level.
