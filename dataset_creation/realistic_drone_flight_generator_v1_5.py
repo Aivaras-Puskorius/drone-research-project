@@ -2,7 +2,7 @@ bl_info = {
     "name": "Realistic Drone Flight Generator",
     "author": "OpenAI",
     "version": (1, 5, 0),
-    "blender": (4, 0, 0),
+    "blender": (4, 3, 0),
     "location": "View3D > Sidebar > Drone Flight",
     "description": "Generates realistic randomized or KMZ-based drone flight and exports per-frame telemetry to CSV.",
     "category": "Animation",
@@ -210,14 +210,18 @@ def generate_flight(obj, p):
 
     controls =max(4, int(duration / max(p.direction_change_seconds, 0.25)) + 2)
     dirs, heights, speeds = [], [], []
-    direction = Vector((1, 0, 0))
+    # Initial flight direction from the heading (Blender Z rotation, 0 = +X, 90 deg = +Y).
+    direction = Vector((math.cos(p.heading), math.sin(p.heading), 0))
+    # Pull towards a random direction; fades out below the default randomness
+    # (0.45) so that Direction Randomness 0 flies exactly along the heading.
+    fresh_weight = 0.28 * min(1.0, p.direction_randomness / 0.45)
 
     for _ in range(controls):
         angle = rng.uniform(-p.direction_randomness, p.direction_randomness)
         direction.rotate(Euler((0, 0, angle), 'XYZ'))
         fresh_angle = rng.uniform(-math.pi, math.pi)
         fresh = Vector((math.cos(fresh_angle), math.sin(fresh_angle), 0))
-        direction = (direction * 0.72 + fresh * 0.28).normalized()
+        direction = (direction * (1.0 - fresh_weight) + fresh * fresh_weight).normalized()
         dirs.append(direction.copy())
         heights.append(rng.uniform(p.altitude_min, p.altitude_max))
         speeds.append(max(0.1, p.average_speed * rng.uniform(0.75, 1.25)))
@@ -887,6 +891,11 @@ class DroneFlightProperties(PropertyGroup):
     average_speed: FloatProperty(name="Average Speed", default=8.0, min=0.1, max=100.0, unit='VELOCITY')
     altitude_min: FloatProperty(name="Altitude Min", default=5.0, min=-1000.0, max=1000.0, unit='LENGTH')
     altitude_max: FloatProperty(name="Altitude Max", default=20.0, min=-1000.0, max=1000.0, unit='LENGTH')
+    heading: FloatProperty(
+        name="Heading", default=0.0, min=-2.0 * math.pi, max=2.0 * math.pi, unit='ROTATION',
+        description="Z rotation of the initial flight direction (0 = +X, 90 deg = +Y). "
+                    "With Direction Randomness 0 the drone keeps this direction"
+    )
     direction_randomness: FloatProperty(name="Direction Randomness", default=0.45, min=0.0, max=1.5)
     direction_change_seconds: FloatProperty(name="Direction Change", default=3.5, min=0.25, max=30.0, unit='TIME')
     wind_strength: FloatProperty(name="Wind", default=0.8, min=0.0, max=20.0, unit='VELOCITY')
@@ -1175,6 +1184,7 @@ class DRONE_PT_panel(Panel):
             box.prop(p, "average_speed")
             box.prop(p, "altitude_min")
             box.prop(p, "altitude_max")
+            box.prop(p, "heading")
             box.prop(p, "direction_change_seconds")
             box.prop(p, "direction_randomness")
 
