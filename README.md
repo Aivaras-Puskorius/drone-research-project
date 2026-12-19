@@ -39,6 +39,7 @@ fall in the observer's sharp turns, because the alignment is a shift and cannot 
 | --- | --- | --- |
 | [`dataset_creation`](dataset_creation) | The Blender add-on *Realistic Drone Flight Generator* (random flights, DJI waypoint missions, per-frame CSV export of the drone's box), the script that builds the flight scenarios S1-S9, and the blur metric that compares rendered and real motion blur | [readme](dataset_creation/readme.md) |
 | [`street_scenes`](street_scenes) | Scripts that build, render and encode the 12 scenes of the street scenario: a camera moving along streets while seven drones fly random curving paths below it | [README](street_scenes/README.md) |
+| [`rendered_test`](rendered_test) | Scripts that build, render and encode the rendered test video S1: one drone crossing the image at 16 new spots, filmed by a hovering, a moving and a turning observer | [README](rendered_test/README.md) |
 | [`model`](model) | The detector: training tiles from rendered video, training, tiled detection with frame alignment, the tracker, evaluation on labelled windows and the reported measures, with unit tests | [README](model/README.md), [testing](model/docs/testing.md), [data](model/docs/data.md) |
 
 ## From rendered scenes to results
@@ -50,7 +51,7 @@ fall in the observer's sharp turns, because the alignment is a shift and cannot 
 3. **Motion blur check.** `dataset_creation/blur_metric.py` compares the blur of the rendered drones with real footage.
 4. **Tiles and training.** `python -m drone_model.build_tiles` cuts the five-channel tiles (106,370 training tiles),
    and `python -m drone_model.train` trains one model per seed, 31 epochs, about 6 hours on an NVIDIA H100.
-5. **Evaluation.** `python -m drone_model.evaluate` runs detection and tracking on the test windows, and
+5. **Evaluation.** [`rendered_test`](rendered_test) builds the rendered test video S1. `python -m drone_model.evaluate` runs detection and tracking on the test windows, and
    `python -m drone_model.measures` gives the counts behind the reported measures.
 
 Exact commands, options and the checks that were run are in [`model/README.md`](model/README.md).
@@ -62,6 +63,7 @@ Exact commands, options and the checks that were run are in [`model/README.md`](
 | Photogrammetric terrains and base scene | Linked from [`dataset_creation/readme.md`](dataset_creation/readme.md#scene-setup) |
 | Training scene list and clips | [`model/configs/final_scenes.json`](model/configs/final_scenes.json) |
 | Test windows (where each window lies and how it was chosen, without labels) | [`model/windows`](model/windows) |
+| Rendered test video S1 | Built with [`rendered_test`](rendered_test), windows in [`model/windows/rendered_test.json`](model/windows/rendered_test.json) |
 | Trained weights: the five models of each network in the results table | Release [`weights-v1`](https://github.com/Aivaras-Puskorius/drone-research-project/releases/tag/weights-v1) |
 | Own flight videos and their labels | Not public |
 

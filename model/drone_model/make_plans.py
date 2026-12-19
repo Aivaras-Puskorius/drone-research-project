@@ -6,7 +6,8 @@ labels belong to each dataset's publisher. This script reads the labels of those
 dataset's own files and writes the window plan that evaluate.py reads. It stops when a window's label files
 differ from the ones the reported results used, compared by SHA-256. evaluate.py checks the videos the same way.
 
-Sets: ard100, nps and uav_anti_uav. Each windows file names the folders --videos and --labels must point to,
+Sets: ard100, nps, uav_anti_uav and rendered_test (the rendered test video S1, made with ../rendered_test, whose
+exact labels are the add-on's CSV exports). Each windows file names the folders --videos and --labels must point to,
 and how the labels are read. The flights_*.json files describe flights whose videos and labels are not public.
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 WINDOWS = Path(__file__).resolve().parents[1] / 'windows'
-SETS = ('ard100', 'nps', 'uav_anti_uav')
+SETS = ('ard100', 'nps', 'uav_anti_uav', 'rendered_test')
 _HASHES: dict[Path, str] = {}
 
 
@@ -103,6 +104,21 @@ def uav_anti_uav(window: dict, labels: Path) -> tuple[list[dict], list[tuple[str
     return references, [(f"{window['clip']}/{truth.name}", sha(truth)), (f"{window['clip']}/{absent_path.name}", sha(absent_path))]
 
 
+def rendered_test(window: dict, labels: Path) -> tuple[list[dict], list[tuple[str, str]]]:
+    """The add-on's box of the clip's one drone. CSV frame n is video frame n - 1, and every box lies inside the image."""
+    path = labels / window['clip'] / 'drone1_flight.csv'
+    with path.open(encoding='utf-8-sig', newline='') as handle:
+        rows = {int(r['frame']) - 1: r for r in csv.DictReader(handle)}
+    width, height = window['dimensions']
+    references = []
+    for frame in range(window['start'], window['start'] + window['count']):
+        x0, y0, x1, y1 = (float(rows[frame][k]) for k in ('bbox_xmin_px', 'bbox_ymin_px', 'bbox_xmax_px', 'bbox_ymax_px'))
+        if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+            raise ValueError(f'{path}: the box of frame {frame} leaves the image')
+        references.append(reference(frame, [[x0, y0, x1 - x0, y1 - y0]], path, label_source='rendered'))
+    return references, [(f"{window['clip']}/{path.name}", sha(path))]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--set', choices=SETS, required=True)
@@ -114,7 +130,7 @@ def main() -> None:
         raise FileExistsError(args.out)
     listing = json.loads((WINDOWS / f'{args.set}.json').read_text())
     videos, labels = args.videos.resolve(), (args.labels or args.videos).resolve()
-    reader = {'ard100': ard100, 'nps': nps, 'uav_anti_uav': uav_anti_uav}[args.set]
+    reader = {'ard100': ard100, 'nps': nps, 'uav_anti_uav': uav_anti_uav, 'rendered_test': rendered_test}[args.set]
     windows = []
     for window in listing['windows']:
         video = videos / window['video']

@@ -16,7 +16,7 @@ The files used:
 | File | SHA-256 |
 | --- | --- |
 | `3d_env.blend` | `059c2aa7b6fe2208ee1e54178e81d6f311ff74e323aec0b262309c2f3ec9b5e0` |
-| later `3d_env.blend` | `df6f729d50a32b3534406d31d25c49393d1742fdea3b6587b798720bd9af73f` |
+| later `3d_env.blend` | `df6f729df50a32b3534406d31d25c49393d1742fdea3b6587b798720bd9af73f` |
 | `photogrametry/ktuxi/odm_textured_model_geo.obj` | `916cded4012f08d80b35b231096c77242ad082bd35e92f70a274f15fc8e9afdd` |
 | `photogrametry/amaliai/odm_textured_model_geo.obj` | `65c798a5e304860b4092a64626a3d68431ae604d8a9771c91ae37cf4b6002b5b` |
 | `photogrametry/eiguliai/odm_textured_model_geo.obj` | `3dc81439722e2a0041d84476d3d7e3d546fc5b5d521d8813123753bcac685a7c` |
@@ -41,5 +41,5 @@ Each script's docstring gives its exact rule. The seeds in `scenes.csv` fix ever
 
 ## What has been checked
 
-- With these scripts and the add-on as it is in this repository, `fl_c1` and `fl_k1` rebuild with byte-identical CSVs to the scenes used for training, and their `scene.blend` files have the same frame range, frame rate, render settings, World, sun, camera and per-frame positions and visibility of the camera and drones.
+- With these scripts and the add-on as it is in this repository, `fl_c1` and `fl_k1` rebuild with byte-identical CSVs to the scenes used for training (`fl_c1` checked again after the add-on gained its `heading` setting), and their `scene.blend` files have the same frame range, frame rate, render settings, World, sun, camera and per-frame positions and visibility of the camera and drones.
 - Rendered pixels were not compared. Cycles renders on other GPUs or drivers can differ in noise. The renders used for training were made on NVIDIA H100 and H200 GPUs.

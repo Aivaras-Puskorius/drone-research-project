@@ -36,7 +36,8 @@ def flight(obj, start, frames, speed, wind, flight_seed):
     p = SimpleNamespace(start_frame=start, frame_count=frames, average_speed=speed, altitude_min=0.0, altitude_max=0.6,
                         direction_randomness=0.45, direction_change_seconds=3.5, wind_strength=wind,
                         wind_vertical=wind / 4, wind_frequency=0.12, stabilization=0.7, tilt_strength=0.035,
-                        max_roll=0.35, max_pitch=0.25, micro_motion=0.008, seed=flight_seed, samples_per_second=4)
+                        max_roll=0.35, max_pitch=0.25, micro_motion=0.008, seed=flight_seed, samples_per_second=4,
+                        heading=0.0)  # the add-on reads p.heading (commit 8f3cf90); heading 0 gives the paths of the scenes used
     addon.generate_flight(obj, p)
 
 

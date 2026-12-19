@@ -79,7 +79,7 @@ python -m drone_model.train --data tiles/final_rgb/dataset.yaml --out runs --nam
 python -m drone_model.make_plans --set ard100 --videos /path/to/ARD100/test_videos --labels /path/to/annotations --out plans/ard100.json
 ```
 
-The sets are `ard100`, `nps` and `uav_anti_uav`. Each file in `windows/` says which folders `--videos` and `--labels` must point to. The script stops if the label files differ from the ones the reported results used, and the evaluation checks the videos the same way. The videos and labels of the flights in the results table (`windows/flights_*.json`) are not public.
+The sets are `ard100`, `nps`, `uav_anti_uav` and `rendered_test` (the rendered test video S1, built with [`../rendered_test`](../rendered_test)). Each file in `windows/` says which folders `--videos` and `--labels` must point to. The script stops if the label files differ from the ones the reported results used, and the evaluation checks the videos the same way. The videos and labels of the flights in the results table (`windows/flights_*.json`) are not public.
 
 **5. Evaluate** on a plan:
 
@@ -101,7 +101,7 @@ It replays the tracker at confidence 0.25 and 0.5 and writes, per model and wind
 
 ## What has been checked
 
-- The 60 unit tests pass.
+- The 62 unit tests pass.
 - This code reproduces the research code it was cleaned from: identical model inputs on 4K, 1920 × 1080 and 856 × 480 frames, identical proposals from the same weights, identical training weights after 2 short epochs (all 708 tensors of the saved checkpoint), and identical tracker and scorer results on 7,056 saved window replays.
 - Step 2 with `--keep-every` (which writes every K-th sampled frame and keeps every random draw) gives tiles identical to the final training set's, checked on every 50th sampled frame of all 48 scenes.
 - `drone_model.measures` gives the same counts and per-frame rows as the script behind the reported results, on the saved detections of the flight sets in the results table.

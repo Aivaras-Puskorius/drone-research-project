@@ -20,6 +20,7 @@ The tiles (`drone_model/build_tiles.py`): every second frame of each clip from i
 | Set | Source | Use terms | In this repository |
 | --- | --- | --- | --- |
 | Flights with a hovering or moving observer | Recorded by the team | Not public | Windows only, without videos and labels |
+| S1, rendered test video | Rendered by the team with [`rendered_test`](../../rendered_test), not used for training | The repository's licence | Windows with the SHA-256 of the videos and labels |
 | ARD100 | Public drone-to-drone dataset, copy on Zenodo | Zenodo lists CC-BY-4.0. The copy was uploaded by a third party, and the authors state rights for the annotations only | Windows only |
 | UAV-Anti-UAV | Public benchmark | Academic, non-commercial and non-military use only | Windows only |
 | NPS-Drones | Public dataset of fixed-wing drones | BSD 3-Clause | Windows only |
