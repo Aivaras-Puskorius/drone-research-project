@@ -1,6 +1,6 @@
 # Data
 
-No videos, image tiles, labels or trained weights are stored in this repository. This page says what the model uses and where each part comes from.
+No videos, image tiles or labels are stored in this repository. The trained weights are in the release [`weights-v1`](https://github.com/Aivaras-Puskorius/drone-research-project/releases/tag/weights-v1). This page says what the model uses and where each part comes from.
 
 ## Training data: rendered video
 

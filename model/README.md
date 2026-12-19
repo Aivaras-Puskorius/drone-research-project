@@ -16,11 +16,11 @@ This folder holds the detector: code that turns rendered video into training til
 
 Share of drone frames tracked within 20 px, at confidence 0.25 with 4 hits, median of 5 models (seeds 23-27), each trained on the final training set ([Data](docs/data.md)) with `configs/train.yaml`: 31 epochs with colour changes and mosaic. The colour-only network is the same YOLO26n trained the same way on the colour channels of the same tiles.
 
-| Flights | Target drone | Drone frames | Colour and motion | Colour only |
+| Flights (name in the paper) | Target drone | Drone frames | Colour and motion | Colour only |
 | --- | --- | --- | --- | --- |
-| Hovering observer, 20 flights | DJI Mavic | 5,906 | 95% | 10% |
-| Hovering observer, 2 videos of one day | DJI Matrice 4T | 4,715 | 98% | 47% |
-| Observer moving at 5 m/s, 3 videos of the same day | DJI Matrice 4T | 5,438 | 79% | 42% |
+| R1: hovering observer, 20 flights | DJI Mavic 3E | 5,906 | 95% | 10% |
+| R2: hovering observer, 2 videos of one day | DJI Matrice 4T | 4,715 | 98% | 47% |
+| R3: observer moving at 5 m/s, 3 videos of the same day | DJI Matrice 4T | 5,438 | 79% | 42% |
 
 ## Setup
 
@@ -131,7 +131,7 @@ It replays the tracker at confidence 0.25 and 0.5 and writes, per model and wind
 | `tests/` | Unit tests |
 | `docs/` | How it is tested, data |
 
-No videos, tiles, labels or trained weights are stored here.
+No videos, tiles or labels are stored here. The trained weights of the results table, five models of each network, are in the release [`weights-v1`](https://github.com/Aivaras-Puskorius/drone-research-project/releases/tag/weights-v1).
 
 ## Licence
 

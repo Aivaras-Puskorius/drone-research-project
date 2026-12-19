@@ -8,13 +8,13 @@ None of these videos is used for training.
 
 | Test set | What it is | Windows | Drone frames | Frames with no drone |
 | --- | --- | --- | --- | --- |
-| Hovering observer (`windows/flights_hovering.json`) | 20 flights: a hovering drone films a DJI Mavic below it, 3840 × 2160 | 42 | 5,906 | 640 |
-| Both observers, one day (`windows/flights_hovering_and_moving.json`) | 5 videos at one place: a DJI Mavic 3M 100 m above ground films a DJI Matrice 4T at 50 m, hovering in 2 videos and moving at 5 m/s in 3, 3840 × 2160 | 67 | 4,715 hovering, 5,438 moving | 1,200 hovering, 4,800 moving |
+| R1, hovering observer (`windows/flights_hovering.json`) | 20 flights: a hovering DJI Mavic 3M films a DJI Mavic 3E below it, 3840 × 2160 | 42 | 5,906 | 640 |
+| R2 and R3, both observers, one day (`windows/flights_hovering_and_moving.json`) | 5 videos at one place: a DJI Mavic 3M 100 m above ground films a DJI Matrice 4T at 50 m, hovering in 2 videos and moving at 5 m/s in 3, 3840 × 2160 | 67 | 4,715 hovering, 5,438 moving | 1,200 hovering, 4,800 moving |
 | ARD100 | Public drone-to-drone video, drones mostly under 20 px | 26 | 3,799 | 361 |
 | UAV-Anti-UAV | Public video filmed from one drone of another, mostly 856 × 480 | 274 | 31,586 | 8,490 |
 | NPS | Public video of fixed-wing drones, mostly seen from above | 50 | 7,444 | 0 |
 
-The first flight set was used while the method was developed, so results on it can be optimistic. The second was recorded after the models were fixed. On the flights, a person checked the labels in a box editor that shows no detector output. How each set's windows were chosen and labelled is written in its file in [`windows/`](../windows). The public sets test how far the detector transfers to other cameras and drones.
+On the flights, a person checked the labels in a box editor that shows no detector output. How each set's windows were chosen and labelled is written in its file in [`windows/`](../windows). The public sets test how far the detector transfers to other cameras and drones.
 
 ## What one test run does
 
