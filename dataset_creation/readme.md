@@ -216,6 +216,40 @@ The Environment and Drone Motion groups and **Heading** only affect **Generate F
  
 ---
  
+## Blur metric (`blur_metric.py`)
+
+[`blur_metric.py`](blur_metric.py) is a separate script (not part of the add-on) that checks whether the drone in rendered frames is as motion-blurred as in real footage.
+
+### How it works
+
+For every labelled drone in a frame:
+
+1. A square the size of the drone is cut out around it.
+2. 8 squares of the same size are cut out in a ring around the drone, 3 drone sizes away. Squares that leave the image or touch another drone are skipped.
+3. The blur score **D** (scikit-image `blur_effect`, Crété-Roffet et al., 2007) is computed for each square: `0` = sharp, `1` = fully blurred.
+4. **dD** = D of the drone square − median D of the background squares. This shows how much blurrier the drone is than its surroundings.
+
+### Usage
+
+Requires `opencv-python`, `numpy`, `pandas`, `scipy` and `scikit-image`.
+
+1. Measure real footage (video + `labels.csv`):
+   ```
+   python blur_metric.py measure 018.mp4 labels.csv real.csv --clip 018
+   ```
+2. Measure a render (folder with `f_0001.png`, `f_0002.png`, … + the add-on's CSV export):
+   ```
+   python blur_metric.py measure renders/route5 "renders/route5/*_flight.csv" synth.csv
+   ```
+3. Compare the two:
+   ```
+   python blur_metric.py compare real.csv synth.csv
+   ```
+
+`compare` prints the median D_drone, D_bg and dD for both files and a Mann-Whitney U p-value. A p-value above 0.05 means no significant difference.
+
+---
+
 ## Known limitations
  
 - **KMZ heights**: heights are treated as relative to the takeoff point (`relativeToStartPoint`, the DJI default). The height mode found in the file is shown in the status message after loading. For missions with absolute heights (WGS84 / EGM96), move the 3D cursor down by the ground's elevation above sea level.
