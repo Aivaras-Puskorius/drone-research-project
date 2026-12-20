@@ -4,16 +4,38 @@ Code for the paper *UAV detection from other flying drone* (Kaunas University of
 detector, trained only on video rendered in photogrammetric reconstructions of real places, finds and tracks a drone
 seen from above by another drone in real 4K video.
 
+<p align="center">
+  <a href="docs/images/R1_detection.mp4">
+    <img src="docs/images/R1_detection.gif" alt="Detection and tracking of a DJI Mavic 3E seen from a hovering DJI Mavic 3M, R1 flight" width="100%">
+  </a>
+  <br>
+  <em>Detection and tracking on a real R1 flight: a DJI Mavic 3E seen from a hovering DJI Mavic 3M.
+  Yellow: tracker, cyan: detection, green: label. The inset zooms in on the drone, and the timeline at the
+  bottom shows which frames were tracked within 20 px. Click for the <a href="docs/images/R1_detection.mp4">full-quality video</a>.</em>
+</p>
+
 ## Overview
 
 1. **Rendered training data.** Four real urban places are photographed from the air and reconstructed as textured 3D
    meshes. A Blender add-on flies the observer camera and the target drones through them in ten flight scenarios and
    exports an exact bounding box of every drone in every frame. No real image enters training.
+
+   ![From an aerial survey to exact labels: survey flight, photo set, textured 3D mesh with the observer camera and target drone, and per-frame labels](docs/images/synthetic_prep.drawio.png)
+   *From a real place to labelled training video: the survey photos are reconstructed into a textured mesh, the
+   observer camera renders the target drone flying over it, and every frame's box comes from the simulator, not from
+   hand annotation.*
+
 2. **Temporal detector.** YOLO26n with a five-channel input: the current RGB frame and two earlier grey frames
    (2 and 4 frames back), aligned to it by a whole-frame shift and then one shift per 640 px tile, so that the ground
    cancels and a moving drone stands out. It is trained from random weights on 640 px tiles of the 4K frames.
 3. **Tracker.** A constant-velocity Kalman filter follows the frame's most confident detection, shows a box after 4
    detections in a row and coasts up to 0.35 s without one.
+
+   ![Temporal five-channel input, the tiled YOLO26n detector and the Kalman tracker with its gate](docs/images/det_track.drawio.png)
+   *Detection and tracking: two earlier grey frames are aligned to the current one and stacked with its RGB channels,
+   YOLO26n runs on the 640 px tiles of each 4K frame and the merged detections feed a gated Kalman filter. A box is
+   shown only from the fourth detection in a row.*
+
 4. **Evaluation.** Whole video windows are replayed frame by frame and every shown box is compared with the label: a
    frame is tracked when the box lies within 20 px of the drone, and a box farther than 50 px is a false box.
 
