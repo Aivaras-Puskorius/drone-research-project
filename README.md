@@ -1,6 +1,7 @@
-# UAV detection from another flying drone
+# Motion-Aware Air-to-Air UAV Detection and Tracking Using Synthetic Training Data
 
-Code for the paper *UAV detection from other flying drone* (Kaunas University of Technology, in preparation). A small temporal
+Code for the paper *Motion-Aware Air-to-Air UAV Detection and Tracking Using Synthetic Training Data*
+(Kaunas University of Technology, in preparation). A small temporal
 detector, trained only on video rendered in photogrammetric reconstructions of real places, finds and tracks a drone
 seen from above by another drone in real 4K video.
 
